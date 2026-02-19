@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World of Water: Bilingual Flashcards Grade 8</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* --- ACADEMIC THEME SETUP --- */
+        :root {
+            --ocean-dark: #002b36;  /* Deep Navy */
+            --ocean-mid: #006994;   /* Sea Blue */
+            --ocean-light: #e0f7fa; /* Foam White */
+            --earth-gold: #c5a059;  /* Sand/Gold */
+            --alert-red: #b91c1c;
+            --success-green: #15803d;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- FLIP CARD MECHANICS --- */
+        .scene {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 800px;
+            height: 500px;
+            margin: 0 auto;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Safari */
+            backface-visibility: hidden;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            background: white;
+            border: 2px solid #e2e8f0;
+        }
+
+        .card-face-front {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            border-bottom: 6px solid var(--ocean-mid);
+        }
+
+        .card-face-back {
+            transform: rotateY(180deg);
+            background-color: #fffbf0; /* Warm paper tone */
+            border-top: 6px solid var(--earth-gold);
+            overflow-y: auto;
+            justify-content: flex-start; /* Align text to top */
+            padding-top: 60px;
+        }
+
+        /* --- VISUALS (CSS ONLY) --- */
+        /* Bar Chart */
+        .chart-container {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        .bar-wrap {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .bar-label { width: 100px; font-weight: bold; text-align: right; margin-right: 10px; }
+        .bar-track { flex-grow: 1; height: 20px; background: #eee; border-radius: 10px; overflow: hidden; }
+        .bar-fill { height: 100%; transition: width 1s ease-out; display: flex; align-items: center; padding-left: 5px; color: white; font-size: 10px; }
+
+        /* Pie Chart (Conic Gradient) */
+        .pie-chart {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--ocean-mid) 0% 71%, var(--earth-gold) 71% 100%);
+            margin: 10px auto;
+            border: 4px solid white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Vocab Table */
+        .academic-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+        .academic-table th {
+            border-bottom: 2px solid var(--ocean-dark);
+            text-align: left;
+            padding: 8px;
+            color: var(--ocean-dark);
+        }
+        .academic-table td {
+            border-bottom: 1px solid #ccc;
+            padding: 8px;
+        }
+        .thai-text {
+            color: var(--ocean-mid);
+            font-weight: bold;
+        }
+
+        /* --- UI COMPONENTS --- */
+        .btn-action {
+            font-family: 'Times New Roman', serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .btn-action:active { transform: scale(0.95); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+        
+        .hidden { display: none !important; }
+        .visible { display: flex !important; }
+    </style>
+</head>
+<body>
+
+    <!-- NAV BAR -->
+    <nav class="bg-slate-900 text-white p-4 shadow-md border-b-4 border-yellow-600 flex justify-between items-center z-50">
+        <div>
+            <h1 class="text-2xl font-bold italic tracking-wide">Grade 8 Science: The World of Water</h1>
+            <p class="text-xs text-yellow-500 uppercase">Bilingual Module • Distribution & Hazards</p>
+        </div>
+        <div id="top-timer" class="hidden flex-col items-end">
+            <span class="text-xs text-slate-400">SESSION REMAINING</span>
+            <span id="session-countdown" class="text-2xl font-mono font-bold text-yellow-400">15:00</span>
+        </div>
+    </nav>
+
+    <!-- CONTAINER -->
+    <div class="flex-grow flex flex-col items-center justify-center p-4 w-full max-w-5xl mx-auto">
+
+        <!-- SCREEN 1: START -->
+        <div id="screen-start" class="bg-white p-10 rounded-xl shadow-2xl text-center max-w-2xl border border-gray-200">
+            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6 text-blue-800">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+            </div>
+            <h2 class="text-4xl font-bold text-slate-900 mb-4">Exam Prep: Water Resources</h2>
+            <p class="text-lg text-slate-600 mb-8 leading-relaxed">
+                You have <strong>15 minutes</strong> to review 10 key concepts covering water distribution, bilingual vocabulary, and natural disasters. 
+                <br><br>
+                <em>"Flashcards are the most effective way to utilize active recall."</em>
+            </p>
+            <button onclick="app.start()" class="btn-action bg-blue-900 hover:bg-blue-800 text-white py-4 px-12 rounded shadow-lg text-xl">
+                Begin Review
+            </button>
+        </div>
+
+        <!-- SCREEN 2: FLASHCARDS -->
+        <div id="screen-study" class="hidden w-full flex-col items-center">
+            
+            <!-- Stats Bar -->
+            <div class="w-full max-w-[800px] flex justify-between items-end mb-4 text-slate-700">
+                <div>
+                    <span class="text-sm uppercase tracking-bold text-slate-400">Progress</span>
+                    <div class="text-xl font-bold">Card <span id="ui-current">1</span> / <span id="ui-total">10</span></div>
+                </div>
+                <div class="text-right">
+                    <span class="text-sm uppercase tracking-bold text-slate-400">Card Timer</span>
+                    <div id="card-stopwatch" class="text-xl font-mono text-blue-900">00:00</div>
+                </div>
+            </div>
+
+            <!-- The 3D Card -->
+            <div class="scene">
+                <div class="card" id="flashcard" onclick="app.flip()">
+                    <!-- Front -->
+                    <div class="card-face card-face-front">
+                        <div class="absolute top-6 left-6 text-xs font-bold text-blue-500 uppercase tracking-widest" id="card-topic">TOPIC</div>
+                        <h3 id="card-question" class="text-3xl font-bold text-center leading-normal text-slate-800 px-4">Question</h3>
+                        <div class="mt-8 text-sm text-slate-400 italic animate-pulse">Click to Reveal Answer</div>
+                    </div>
+                    <!-- Back -->
+                    <div class="card-face card-face-back">
+                        <div class="absolute top-6 left-0 w-full text-center">
+                            <span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Answer / คำตอบ</span>
+                        </div>
+                        <div class="w-full px-8 text-center">
+                            <div id="card-answer" class="text-xl text-slate-800 mb-6">Answer Text</div>
+                            <div id="card-visual" class="w-full flex justify-center"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div id="controls" class="mt-8 flex gap-4 opacity-0 pointer-events-none transition-opacity duration-300">
+                <button onclick="app.rate(false)" class="btn-action bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 py-3 px-8 rounded-lg shadow-sm flex flex-col items-center min-w-[160px]">
+                    <span class="text-2xl">✕</span>
+                    <span class="text-xs mt-1">Review Again</span>
+                </button>
+                <button onclick="app.rate(true)" class="btn-action bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 py-3 px-8 rounded-lg shadow-sm flex flex-col items-center min-w-[160px]">
+                    <span class="text-2xl">✓</span>
+                    <span class="text-xs mt-1">Mastered</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: REPORT -->
+        <div id="screen-report" class="hidden w-full max-w-4xl bg-white rounded-xl shadow-2xl overflow-hidden">
+            <div class="bg-slate-800 text-white p-8 text-center">
+                <h2 class="text-3xl font-bold mb-2">Performance Summary</h2>
+                <div class="text-yellow-400 italic">"The World of Water"</div>
+            </div>
+            <div class="p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Grade -->
+                <div class="col-span-1 flex flex-col items-center justify-center border-r border-gray-100">
+                    <div class="text-gray-500 uppercase text-xs tracking-widest mb-2">Final Grade</div>
+                    <div id="final-grade" class="text-8xl font-bold text-slate-900">A</div>
+                    <div id="final-percent" class="text-xl text-slate-500 mt-2">80%</div>
+                </div>
+                <!-- Details -->
+                <div class="col-span-2">
+                    <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">Concept Breakdown</h3>
+                    <div class="h-64 overflow-y-auto pr-2">
+                        <table class="w-full text-left text-sm">
+                            <tbody id="report-list">
+                                <!-- JS Populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="location.reload()" class="mt-6 w-full bg-slate-900 text-white py-3 rounded font-bold hover:bg-slate-700 transition">Start New Session</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const app = {
+            data: [
+                {
+                    id: 1,
+                    topic: "Global Distribution",
+                    q: "What percentage of Earth's water is <b>Saltwater</b> vs. <b>Freshwater</b>?",
+                    a: "<b>96.5% Saltwater</b> (Oceans)<br>vs<br><b>3.5% Freshwater</b> (Drinkable)",
+                    visual: "bar-water"
+                },
+                {
+                    id: 2,
+                    topic: "Freshwater Breakdown",
+                    q: "Where is the majority (68.7%) of Earth's freshwater located?",
+                    a: "Locked in <b>Glaciers & Ice Caps</b> (ธารน้ำแข็ง).<br><br>It is frozen and hard to access.",
+                    visual: "none"
+                },
+                {
+                    id: 3,
+                    topic: "Subsurface Water",
+                    q: "Define <b>'Aquifer'</b> and give the Thai translation.",
+                    a: "An underground layer of rock that holds water.<br><br><span class='thai-text text-2xl'>ชั้นหินอุ้มน้ำ</span>",
+                    visual: "none"
+                },
+                {
+                    id: 4,
+                    topic: "Hazards: Flooding",
+                    q: "Why do urban areas (cities) experience <b>Flash Floods</b> more than rural areas?",
+                    a: "Cities have concrete surfaces which are <b>Impermeable</b> (ไม่ซึมผ่าน).<br>Water cannot soak into the ground, causing rapid runoff.",
+                    visual: "none"
+                },
+                {
+                    id: 5,
+                    topic: "Vocabulary",
+                    q: "Translate these terms:<br>1. Precipitation<br>2. Estuary<br>3. Land Subsidence",
+                    a: "", // Special case, handled in render
+                    visual: "table-vocab-1"
+                },
+                {
+                    id: 6,
+                    topic: "Hazards: Geology",
+                    q: "What causes a <b>Sinkhole</b> (หลุมยุบ)?",
+                    a: "Water dissolves underground rock (like limestone), creating a hole. The ground collapses.<br><br><i>Human cause: Over-pumping groundwater.</i>",
+                    visual: "none"
+                },
+                {
+                    id: 7,
+                    topic: "Water Types",
+                    q: "What is <b>Brackish Water</b> (น้ำกร่อย)?",
+                    a: "A mix of fresh and salt water.<br>Found in <b>Estuaries</b> (Mangrove forests).",
+                    visual: "bar-salinity"
+                },
+                {
+                    id: 8,
+                    topic: "Earth Surface",
+                    q: "What is the ratio of Water to Land on Earth's surface?",
+                    a: "<b>71% Water</b><br>29% Land",
+                    visual: "pie-earth"
+                },
+                {
+                    id: 9,
+                    topic: "Uses of Water",
+                    q: "What is <b>Hydroelectric Power</b>?",
+                    a: "Electricity generated by flowing water (dams).<br><span class='thai-text text-xl'>ไฟฟ้าพลังน้ำ</span>",
+                    visual: "none"
+                },
+                {
+                    id: 10,
+                    topic: "Bilingual Terms",
+                    q: "Translate:<br>1. Runoff<br>2. Coastal Erosion",
+                    a: "",
+                    visual: "table-vocab-2"
+                }
+            ],
+            
+            state: {
+                idx: 0,
+                flipped: false,
+                results: [],
+                sessionTime: 900, // 15 mins
+                cardTime: 0,
+                intervals: { session: null, card: null }
+            },
+
+            // --- METHODS ---
+
+            start: function() {
+                document.getElementById('screen-start').classList.add('hidden');
+                document.getElementById('screen-study').classList.remove('hidden');
+                document.getElementById('screen-study').classList.add('flex');
+                document.getElementById('top-timer').classList.remove('hidden');
+                document.getElementById('top-timer').classList.add('flex');
+
+                this.renderCard();
+                this.startTimers();
+            },
+
+            renderCard: function() {
+                const item = this.data[this.state.idx];
+                
+                // Reset UI
+                this.state.flipped = false;
+                this.state.cardTime = 0;
+                document.getElementById('flashcard').classList.remove('is-flipped');
+                document.getElementById('controls').style.opacity = '0';
+                document.getElementById('controls').style.pointerEvents = 'none';
+
+                // Content
+                document.getElementById('ui-current').innerText = this.state.idx + 1;
+                document.getElementById('ui-total').innerText = this.data.length;
+                document.getElementById('card-topic').innerText = item.topic;
+                document.getElementById('card-question').innerHTML = item.q;
+                
+                // Handle Answer & Visuals
+                const visualContainer = document.getElementById('card-visual');
+                visualContainer.innerHTML = '';
+                
+                if (item.visual.startsWith('table')) {
+                    document.getElementById('card-answer').innerHTML = ""; // Clear text if table
+                    let tableHTML = `<table class="academic-table"><tr><th>English</th><th>Thai</th></tr>`;
+                    if (item.visual === 'table-vocab-1') {
+                        tableHTML += `<tr><td>Precipitation</td><td class="thai-text">น้ำฟ้า</td></tr>
+                                      <tr><td>Estuary</td><td class="thai-text">ปากแม่น้ำ</td></tr>
+                                      <tr><td>Land Subsidence</td><td class="thai-text">แผ่นดินทรุด</td></tr>`;
+                    } else {
+                        tableHTML += `<tr><td>Runoff</td><td class="thai-text">น้ำไหลบ่า</td></tr>
+                                      <tr><td>Coastal Erosion</td><td class="thai-text">การกัดเซาะชายฝั่ง</td></tr>`;
+                    }
+                    tableHTML += `</table>`;
+                    visualContainer.innerHTML = tableHTML;
+                } else {
+                    document.getElementById('card-answer').innerHTML = item.a;
+                    
+                    if (item.visual === 'bar-water') {
+                        visualContainer.innerHTML = `
+                            <div class="chart-container">
+                                <div class="bar-wrap"><div class="bar-label">Salt</div><div class="bar-track"><div class="bar-fill bg-blue-900" style="width:96.5%">96.5%</div></div></div>
+                                <div class="bar-wrap"><div class="bar-label">Fresh</div><div class="bar-track"><div class="bar-fill bg-blue-400" style="width:3.5%">3.5%</div></div></div>
+                            </div>`;
+                    } else if (item.visual === 'bar-salinity') {
+                         visualContainer.innerHTML = `
+                            <div class="chart-container">
+                                <div class="flex justify-between text-xs mb-1"><span>Fresh</span><span>Brackish</span><span>Salt</span></div>
+                                <div class="w-full h-4 bg-gray-200 rounded-full flex overflow-hidden">
+                                    <div class="w-1/3 bg-blue-200"></div>
+                                    <div class="w-1/3 bg-teal-500"></div>
+                                    <div class="w-1/3 bg-blue-900"></div>
+                                </div>
+                                <div class="text-center text-xs mt-2 text-teal-700 font-bold">^ You are here</div>
+                            </div>`;
+                    } else if (item.visual === 'pie-earth') {
+                        visualContainer.innerHTML = `
+                            <div class="text-center">
+                                <div class="pie-chart"></div>
+                                <div class="flex justify-center gap-4 text-xs font-bold">
+                                    <span class="text-blue-700">■ Water 71%</span>
+                                    <span class="text-yellow-600">■ Land 29%</span>
+                                </div>
+                            </div>`;
+                    }
+                }
+            },
+
+            flip: function() {
+                if (this.state.flipped) return;
+                this.state.flipped = true;
+                document.getElementById('flashcard').classList.add('is-flipped');
+                setTimeout(() => {
+                    document.getElementById('controls').style.opacity = '1';
+                    document.getElementById('controls').style.pointerEvents = 'auto';
+                }, 400);
+            },
+
+            rate: function(known) {
+                this.state.results.push({ 
+                    item: this.data[this.state.idx], 
+                    known: known 
+                });
+
+                this.state.idx++;
+                if (this.state.idx >= this.data.length) {
+                    this.endSession();
+                } else {
+                    this.renderCard();
+                }
+            },
+
+            startTimers: function() {
+                // Global
+                this.state.intervals.session = setInterval(() => {
+                    this.state.sessionTime--;
+                    const m = Math.floor(this.state.sessionTime / 60).toString().padStart(2, '0');
+                    const s = (this.state.sessionTime % 60).toString().padStart(2, '0');
+                    document.getElementById('session-countdown').innerText = `${m}:${s}`;
+                    if (this.state.sessionTime <= 0) this.endSession();
+                }, 1000);
+
+                // Card
+                this.state.intervals.card = setInterval(() => {
+                    this.state.cardTime++;
+                    const m = Math.floor(this.state.cardTime / 60).toString().padStart(2, '0');
+                    const s = (this.state.cardTime % 60).toString().padStart(2, '0');
+                    document.getElementById('card-stopwatch').innerText = `${m}:${s}`;
+                }, 1000);
+            },
+
+            endSession: function() {
+                clearInterval(this.state.intervals.session);
+                clearInterval(this.state.intervals.card);
+
+                document.getElementById('screen-study').classList.remove('flex');
+                document.getElementById('screen-study').classList.add('hidden');
+                document.getElementById('top-timer').classList.add('hidden');
+                document.getElementById('screen-report').classList.remove('hidden');
+
+                // Calc Logic
+                const total = this.state.results.length;
+                const correct = this.state.results.filter(r => r.known).length;
+                const percent = total === 0 ? 0 : Math.round((correct / total) * 100);
+                
+                let grade = 'F';
+                if (percent >= 80) grade = 'A';
+                else if (percent >= 70) grade = 'B';
+                else if (percent >= 60) grade = 'C';
+                else if (percent >= 50) grade = 'D';
+
+                document.getElementById('final-grade').innerText = grade;
+                document.getElementById('final-percent').innerText = percent + "%";
+                
+                if(grade === 'A') document.getElementById('final-grade').className = "text-8xl font-bold text-green-700";
+                if(grade === 'F') document.getElementById('final-grade').className = "text-8xl font-bold text-red-700";
+
+                // Render List
+                let listHTML = "";
+                this.state.results.forEach(r => {
+                    listHTML += `
+                        <tr class="border-b">
+                            <td class="py-3 font-bold text-slate-700">${r.item.topic}</td>
+                            <td class="text-right">
+                                <span class="${r.known ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} text-xs px-2 py-1 rounded font-bold">
+                                    ${r.known ? 'MASTERED' : 'REVIEW'}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('report-list').innerHTML = listHTML;
+            }
+        };
+    </script>
+</body>
+</html>
